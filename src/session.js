@@ -16,19 +16,20 @@ function toHexLower(buffer) {
 /**
  * 会话内占位符映射管理器：
  * - 生成占位符：__VG_<CATEGORY>_<hash12>__（与 VibeGuard 一致）
- * - hash12：HMAC-SHA256(会话随机 secret, 原文) 的 12 位十六进制小写截断
+ * - hash12：HMAC-SHA256(会话 secret, 原文) 的 12 位十六进制小写截断
  * - 维护 placeholder <-> original 的双向映射，用于工具执行前还原
  */
 export class PlaceholderSession {
   /**
-   * @param {{ prefix: string, ttlMs: number, maxMappings: number, secret?: Uint8Array }} options
+   * @param {{ prefix: string, ttlMs: number, maxMappings: number, secret?: string }} options
    */
   constructor(options) {
     const prefix = String(options?.prefix ?? "__VG_")
     this.prefix = prefix
     this.ttlMs = Number.isFinite(options?.ttlMs) ? Number(options.ttlMs) : 60 * 60 * 1000
     this.maxMappings = Number.isFinite(options?.maxMappings) ? Number(options.maxMappings) : 100000
-    this.secret = options?.secret ? Uint8Array.from(options.secret) : randomBytes(32)
+    // secret 优先级：配置的 secret > 随机生成
+    this.secret = options?.secret ? Buffer.from(options.secret, "utf8") : randomBytes(32)
 
     /** @type {Map<string,string>} */
     this.forward = new Map()

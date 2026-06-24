@@ -10,9 +10,9 @@ import { restoreText } from "./restore.js"
  * - `experimental.chat.messages.transform`：LLM 请求前对全部消息做脱敏（保证 provider 永远看不到真实值）
  * - `tool.execute.before`：工具执行前还原占位符（保证本机执行拿到真实值）
  *
- * 说明：为了降低误用风险，本插件在“找不到配置文件或 enabled=false”时为 no-op。
+ * 说明：为了降低误用风险，本插件在"找不到配置文件或 enabled=false"时为 no-op。
  */
-export const VibeGuardPrivacy = async (ctx) => {
+const VibeGuardPrivacy = async (ctx) => {
   const config = await loadConfig(ctx.directory)
   const debug = Boolean(process.env.OPENCODE_VIBEGUARD_DEBUG) || Boolean(config.debug)
 
@@ -35,6 +35,7 @@ export const VibeGuardPrivacy = async (ctx) => {
       prefix: config.prefix,
       ttlMs: config.ttlMs,
       maxMappings: config.maxMappings,
+      secret: config.secret,
     })
     sessions.set(key, created)
     return created
@@ -142,3 +143,5 @@ export const VibeGuardPrivacy = async (ctx) => {
     },
   }
 }
+
+export default VibeGuardPrivacy

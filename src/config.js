@@ -41,6 +41,8 @@ function normalizeConfig(raw) {
   const ttlMs = parseDurationMs(session.ttl ?? "1h")
   const maxMappings =
     Number.isFinite(session.max_mappings) && Number(session.max_mappings) > 0 ? Number(session.max_mappings) : 100000
+  // secret 用于生成占位符，配置后同一 secret 每次重启结果相同
+  const secret = typeof cfg.secret === "string" && cfg.secret ? cfg.secret : ""
 
   const patterns = cfg.patterns && typeof cfg.patterns === "object" ? cfg.patterns : {}
 
@@ -50,6 +52,7 @@ function normalizeConfig(raw) {
     prefix,
     ttlMs,
     maxMappings,
+    secret,
     patterns,
   }
 }
